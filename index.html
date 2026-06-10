@@ -191,6 +191,7 @@ tbody td.tag { font-family:var(--mono); font-size:10px; }
     <button class="stab active" data-tab="cpi">CPI 物价</button>
     <button class="stab" data-tab="gdp">GDP 经济</button>
     <button class="stab" data-tab="trade">进出口贸易</button>
+    <button class="stab" data-tab="ppi">PPI 出厂价格</button>
     <button class="stab" data-tab="pmi">制造业 PMI</button>
     <button class="stab" data-tab="pop">人口</button>
     <button class="stab" data-tab="employ">失业率</button>
@@ -198,12 +199,15 @@ tbody td.tag { font-family:var(--mono); font-size:10px; }
     <button class="stab" data-tab="fai">固定资产投资</button>
   </div>
 
-  <!-- ── CPI ── -->
+  <!-- ── CPI & PPI ── -->
   <div class="section-panel active" id="panel-cpi">
     <div class="kpi-row" id="kpi-cpi"></div>
     <div class="chart-card">
       <div class="chart-head">
-        <div><div class="chart-title">CPI 居民消费价格指数 同比变动</div><div class="chart-sub">单位：% · 国家统计局 · 月度数据</div></div>
+        <div>
+          <div class="chart-title">CPI 与 PPI 同比变化</div>
+          <div class="chart-sub">单位：% · 国家统计局 · 月度数据 · 2026-05 最新</div>
+        </div>
         <div class="chart-ctrl" id="ctrl-cpi"></div>
       </div>
       <div class="chart-wrap"><canvas id="chart-cpi"></canvas></div>
@@ -246,6 +250,7 @@ tbody td.tag { font-family:var(--mono); font-size:10px; }
       <div class="chart-wrap"><canvas id="chart-trade2"></canvas></div>
     </div>
   </div>
+
 
   <!-- ── PMI ── -->
   <div class="section-panel" id="panel-pmi">
@@ -380,7 +385,10 @@ cpi: {
     {t:"2022-01",v:0.9},{t:"2022-03",v:1.5},{t:"2022-06",v:2.5},{t:"2022-09",v:2.8},{t:"2022-12",v:1.8},
     {t:"2023-01",v:2.1},{t:"2023-03",v:0.7},{t:"2023-06",v:0.0},{t:"2023-09",v:0.0},{t:"2023-12",v:-0.3},
     {t:"2024-01",v:-0.8},{t:"2024-03",v:0.1},{t:"2024-06",v:0.2},{t:"2024-09",v:0.4},{t:"2024-12",v:0.1},
-    {t:"2025-01",v:0.5},{t:"2025-03",v:-0.1},{t:"2025-06",v:0.2},{t:"2025-09",v:0.3},{t:"2025-12",v:0.1},
+    {t:"2025-01",v:0.5},{t:"2025-02",v:-0.7},{t:"2025-03",v:-0.1},{t:"2025-04",v:-0.1},{t:"2025-05",v:-0.1},
+    {t:"2025-06",v:0.1},{t:"2025-07",v:0.0},{t:"2025-08",v:-0.4},{t:"2025-09",v:-0.3},{t:"2025-10",v:0.2},
+    {t:"2025-11",v:0.7},{t:"2025-12",v:0.8},
+    {t:"2026-01",v:0.2},{t:"2026-02",v:1.3},{t:"2026-03",v:1.0},{t:"2026-04",v:1.2},{t:"2026-05",v:1.2},
   ]
 },
 
@@ -441,6 +449,28 @@ trade_monthly: [
   {t:"2026-05",exp_yoy:19.4, imp_yoy:27.4},
 ],
 
+
+ppi: {
+  name:"PPI工业生产者出厂价格指数",
+  unit:"同比%",
+  source:"国家统计局",
+  freq:"月度",
+  data:[
+    {t:"2016-01",v:-5.3},{t:"2016-06",v:-2.6},{t:"2016-12",v:5.5},
+    {t:"2017-01",v:6.9},{t:"2017-06",v:5.5},{t:"2017-12",v:4.9},
+    {t:"2018-01",v:4.3},{t:"2018-06",v:4.7},{t:"2018-12",v:0.9},
+    {t:"2019-01",v:0.1},{t:"2019-06",v:0.0},{t:"2019-12",v:-0.5},
+    {t:"2020-01",v:0.1},{t:"2020-06",v:-3.0},{t:"2020-12",v:-0.4},
+    {t:"2021-01",v:0.3},{t:"2021-06",v:8.8},{t:"2021-12",v:10.3},
+    {t:"2022-01",v:9.1},{t:"2022-06",v:6.1},{t:"2022-12",v:-0.7},
+    {t:"2023-01",v:-0.8},{t:"2023-06",v:-5.4},{t:"2023-12",v:-2.7},
+    {t:"2024-01",v:-2.5},{t:"2024-06",v:-0.8},{t:"2024-12",v:-2.3},
+    {t:"2025-01",v:-2.3},{t:"2025-02",v:-2.2},{t:"2025-03",v:-2.5},{t:"2025-04",v:-2.7},{t:"2025-05",v:-3.3},
+    {t:"2025-06",v:-3.6},{t:"2025-07",v:-3.6},{t:"2025-08",v:-2.9},{t:"2025-09",v:-2.3},{t:"2025-10",v:-2.1},
+    {t:"2025-11",v:-2.2},{t:"2025-12",v:-1.9},
+    {t:"2026-01",v:-1.4},{t:"2026-02",v:-0.9},{t:"2026-03",v:0.5},{t:"2026-04",v:2.8},{t:"2026-05",v:3.9},
+  ]
+},
 
 pmi: {
   name:"制造业PMI",
@@ -612,27 +642,59 @@ function buildKPI(containerId, items) {
 // RENDER EACH SECTION
 // ══════════════════════════════════════════════════════════════
 
-// CPI
+// CPI & PPI 合并
 function renderCPI(range) {
-  const d = filterData(DB.cpi.data, range);
-  const last = d[d.length-1], prev = d[d.length-2];
+  const cpiData = filterData(DB.cpi.data, range);
+  const ppiData = filterData(DB.ppi.data, range);
+  const lastCPI = cpiData[cpiData.length-1];
+  const lastPPI = ppiData[ppiData.length-1];
+
   buildKPI('kpi-cpi',[
-    {label:'最新 CPI 同比', val:(last.v>0?'+':'')+last.v+'%', sub:last.t, valColor: last.v>3?'#EF4444':last.v<0?'#3B82F6':'#F0F4FF'},
-    {label:'上期', val:(prev.v>0?'+':'')+prev.v+'%', sub:prev.t, color:''},
-    {label:'近期峰值', val:'+5.4%', sub:'2020-01 猪肉价格推动'},
-    {label:'近期谷值', val:'-0.8%', sub:'2024-01 持续通缩压力', color:'red'},
+    {label:`CPI 同比  ${lastCPI?.t||''} `,
+     val:(lastCPI.v>=0?'+':'')+lastCPI.v+'%',
+     sub:'居民消费价格指数',
+     valColor: lastCPI.v>3?'#EF4444':lastCPI.v<0?'#3B82F6':'#F0F4FF'},
+    {label:`PPI 同比  ${lastPPI?.t||''} `,
+     val:(lastPPI.v>=0?'+':'')+lastPPI.v+'%',
+     sub:'工业生产者出厂价格',
+     color: lastPPI.v>=0?'green':'red',
+     valColor: lastPPI.v>=0?'#10B981':'#EF4444'},
+    {label:'PPI 由负转正', val:'2026-03 +0.5%', sub:'结束连续28个月负增长', color:'green'},
+    {label:'PPI 加速回升', val:'2026-05 +3.9%', sub:'最新数据，国家统计局', color:'gold'},
   ]);
+
+  // 对齐时间轴：取 CPI 和 PPI 的并集时间点
+  const allTimes = [...new Set([...cpiData.map(x=>x.t), ...ppiData.map(x=>x.t)])].sort();
+  const cpiMap = Object.fromEntries(cpiData.map(x=>[x.t, x.v]));
+  const ppiMap = Object.fromEntries(ppiData.map(x=>[x.t, x.v]));
+
   makeChart('chart-cpi',
-    d.map(x=>x.t),
-    [{
-      label:'CPI同比(%)',
-      data: d.map(x=>x.v),
-      borderColor:COLORS.blue, backgroundColor:'rgba(59,130,246,0.08)',
-      borderWidth:2, pointRadius:2, tension:0.3, fill:true,
-    }],
-    { yExtra:{ title:{ display:true, text:'%', color:'#4A5568', font:{size:10} } } }
+    allTimes,
+    [
+      {
+        label:'CPI同比(%)',
+        data: allTimes.map(t => cpiMap[t] ?? null),
+        borderColor: COLORS.blue,
+        backgroundColor: 'rgba(59,130,246,0.06)',
+        borderWidth: 2, pointRadius: 2, tension: 0.3, fill: false,
+        spanGaps: true,
+      },
+      {
+        label:'PPI同比(%)',
+        data: allTimes.map(t => ppiMap[t] ?? null),
+        borderColor: COLORS.gold,
+        backgroundColor: 'rgba(245,158,11,0.06)',
+        borderWidth: 2, pointRadius: 2, tension: 0.3, fill: false,
+        spanGaps: true,
+      },
+    ],
+    {
+      yExtra:{
+        title:{ display:true, text:'%', color:'#4A5568', font:{size:10} },
+        ticks:{ callback: v => v+'%' }
+      }
+    }
   );
-  // Add zero line annotation via plugin workaround
 }
 
 // GDP
@@ -724,6 +786,35 @@ function renderTrade(range) {
 }
 
 
+
+// PPI
+function renderPPI(range) {
+  const d = filterData(DB.ppi.data, range);
+  const last = d[d.length-1];
+  const prev = d[d.length-2];
+  const positiveMonths = d.filter(x=>x.v>=0).length;
+  buildKPI('kpi-ppi',[
+    {label:`最新 PPI 同比  ${last?.t||''}`,
+     val:(last.v>=0?'+':'')+last.v+'%',
+     sub:'国家统计局',
+     color: last.v>=0?'green':'red',
+     valColor: last.v>=0?'#10B981':'#EF4444'},
+    {label:'2026-03 由负转正', val:'+0.5%', sub:'结束连续28个月负增长', color:'green'},
+    {label:'2026-04 进一步回升', val:'+2.8%', sub:'关税重塑供应链推动', color:'green'},
+    {label:'历史峰值', val:'+13.5%', sub:'2021-10 大宗商品上涨', color:'gold'},
+  ]);
+  makeChart('chart-ppi',
+    d.map(x=>x.t),
+    [{
+      label:'PPI同比(%)',
+      data: d.map(x=>x.v),
+      borderColor: COLORS.gold,
+      backgroundColor: d.map(x => x.v>=0 ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.1)'),
+      borderWidth:2, pointRadius:2, tension:0.3, fill:true,
+    }],
+    { yExtra:{ title:{display:true,text:'%',color:'#4A5568',font:{size:10}}, ticks:{ callback: v=>v+'%' } } }
+  );
+}
 
 // PMI
 function renderPMI(range) {
@@ -920,6 +1011,8 @@ function buildTableData() {
     rows.push({ds:'进出口', time:d.t, field:'出口同比(%)', value:d.exp_yoy, source:'海关总署'});
     rows.push({ds:'进出口', time:d.t, field:'进口同比(%)', value:d.imp_yoy, source:'海关总署'});
   });
+  // PPI
+  (DB.ppi?.data||[]).forEach(d => rows.push({ds:'PPI', time:d.t, field:'PPI同比(%)', value:d.v, source:'国家统计局'}));
   // PMI
   DB.pmi.data.forEach(d => rows.push({ds:'PMI', time:d.t, field:'制造业PMI', value:d.v, source:'国家统计局'}));
   // Pop
